@@ -11,4 +11,5 @@ plutil -replace CFBundleIdentifier -string com.rafhinvisuals.shotgrab "$OUT/Cont
 codesign --force --deep -s - "$OUT"   # re-sign after editing the bundle
 rm -rf /Applications/Shotgrab.app
 cp -R "$OUT" /Applications/
-echo "Installed /Applications/Shotgrab.app"
+rm -f Shotgrab.zip && ditto -c -k --keepParent "$OUT" Shotgrab.zip   # what goes on the GitHub release
+echo "Installed /Applications/Shotgrab.app and made app/Shotgrab.zip"
