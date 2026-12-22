@@ -17,7 +17,7 @@ import webbrowser
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import unquote, urlparse
+from urllib.parse import parse_qsl, unquote, urlencode, urlparse
 
 APP_DIR = Path(__file__).resolve().parent
 WORK_DIR = Path(os.environ.get("SHOTGRAB_WORK", Path.home() / "Library" / "Caches" / "Shotgrab"))
@@ -200,7 +200,47 @@ def instagram_embed(job, code):
     return None
 
 
+TRACKING = {"igsh", "igshid", "si", "feature", "fbclid", "ref"}
+
+
+def url_key(url):
+    """Same video shared with different tracking bits (?igsh=, ?si=, utm_...) should hit the cache."""
+    u = urlparse(url.strip())
+    q = urlencode([(k, v) for k, v in parse_qsl(u.query) if k not in TRACKING and not k.startswith("utm_")])
+    return u._replace(netloc=u.netloc.lower(), path=u.path.rstrip("/"), query=q, fragment="").geturl()
+
+
+def cached_download(job, key):
+    """Reuse a video already downloaded from this link (working files are kept 3 days)."""
+    for f in WORK_DIR.glob("*/url.txt"):
+        src = f.parent / "source.mp4"
+        if f.parent != job.dir and src.exists() and f.read_text() == key:
+            out = job.dir / "source.mp4"
+            try:
+                os.link(src, out)
+            except OSError:
+                shutil.copy2(src, out)
+            t = f.parent / "title.txt"
+            if t.exists():
+                shutil.copy2(t, job.dir / "title.txt")
+            return out
+    return None
+
+
 def download(job, url):
+    key = url_key(url)
+    src = cached_download(job, key)
+    if src:
+        job.set(message="Using the copy downloaded earlier")
+    else:
+        src = fetch(job, url)
+    (job.dir / "url.txt").write_text(key)  # written only once a complete source.mp4 exists
+    t = job.dir / "title.txt"
+    title = t.read_text().strip().splitlines()[0] if t.exists() and t.read_text().strip() else ""
+    return src, title
+
+
+def fetch(job, url):
     if not YTDLP:
         raise RuntimeError("yt-dlp not found. Run: brew install yt-dlp")
     job.set(status="downloading", message="Downloading video", progress=0)
@@ -230,9 +270,7 @@ def download(job, url):
         run([FFMPEG, "-y", "-v", "error", "-i", str(src), "-c:v", "libx264", "-preset", "veryfast",
              "-crf", "18", "-c:a", "aac", "-movflags", "+faststart", str(out)])
         src = out
-    t = job.dir / "title.txt"
-    title = t.read_text().strip().splitlines()[0] if t.exists() and t.read_text().strip() else ""
-    return src, title
+    return src
 
 
 def analyse(job):
@@ -499,6 +537,10 @@ class H(BaseHTTPRequestHandler):
                 url = (b.get("url") or "").strip()
                 if not re.match(r"^https?://", url):
                     return self._json({"error": "Paste a full link starting with http"}, 400)
+                # same link again while Shotgrab is open: show the finished result straight away
+                for j in list(JOBS.values()):
+                    if j.status == "ready" and j.label.startswith("http") and url_key(j.label) == url_key(url):
+                        return self._json({"id": j.id})
                 job = Job(url)
                 JOBS[job.id] = job
                 threading.Thread(target=pipeline, args=(job,),
