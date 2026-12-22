@@ -6,7 +6,7 @@ cd "$(dirname "$0")"
 OUT="$PWD/Shotgrab.app"
 rm -rf "$OUT"
 osacompile -s -o "$OUT" Shotgrab.applescript   # -s = stays open, so it shows in the Dock and has Quit
-cp ../server.py ../index.html "$OUT/Contents/Resources/"
+cp ../server.py ../index.html get-tools.sh "$OUT/Contents/Resources/"
 plutil -replace CFBundleIdentifier -string com.rafhinvisuals.shotgrab "$OUT/Contents/Info.plist"
 codesign --force --deep -s - "$OUT"   # re-sign after editing the bundle
 rm -rf /Applications/Shotgrab.app

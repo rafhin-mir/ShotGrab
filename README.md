@@ -29,18 +29,14 @@ Your Mac blocks apps that don't come from the App Store the first time you open 
 4. Scroll down. Next to "Shotgrab was blocked", click **Open Anyway**.
 5. Enter your Mac password, then click **Open Anyway** again.
 
-### 4. Let it install its helpers
+### 4. Click through the one-time setup
 
-The first time it opens, Shotgrab checks for two free video tools it needs.
+The first time only, Shotgrab may show one or two boxes. Just say yes:
 
-- **If it says "Shotgrab needs Homebrew"**: it opens the website **brew.sh**.
-  1. On that page, click the copy button next to the long command under "Install Homebrew".
-  2. Open the **Terminal** app (press ⌘ Space, type `Terminal`, press Enter).
-  3. Paste (⌘ V) and press Enter. Type your Mac password when asked (you won't see it as you type, that's normal) and press Enter.
-  4. Wait until it finishes (a few minutes), then close Terminal and open Shotgrab again.
-- **If it says "Shotgrab needs to install ffmpeg yt-dlp"**: click **Install** and wait a few minutes.
+- **"Your Mac will now ask to install Apple's free developer tools"**: click **OK**, then **Install** in Apple's box. Wait for it to finish (about 5 minutes), then open Shotgrab again.
+- **"Shotgrab needs to download its free video tools"**: click **Download** and wait a minute or two.
 
-After that, Shotgrab opens in your web browser. From now on, just open it like any other app.
+Then Shotgrab opens in your web browser. From now on, just open it like any other app.
 
 > Tip: to keep it handy, right-click its icon in the Dock → **Options** → **Keep in Dock**.
 
@@ -87,6 +83,6 @@ Shotgrab never signs in to any account. Everything happens on your own Mac, and 
 - `app/build.sh`: builds `Shotgrab.app`, installs it to `/Applications` and makes `app/Shotgrab.zip` for a GitHub release.
 - `Shotgrab.command`: runs it from Terminal instead of the app.
 
-Needs `ffmpeg` and `yt-dlp` (`brew install ffmpeg yt-dlp`). Working files live in `~/Library/Caches/Shotgrab` and are cleared after 3 days.
+Needs `python3`, `ffmpeg`, `ffprobe` and `yt-dlp`. The app uses Homebrew's copies if present, otherwise `app/get-tools.sh` downloads standalone builds to `~/Library/Application Support/Shotgrab/bin`. Working files live in `~/Library/Caches/Shotgrab` and are cleared after 3 days.
 
 </details>
