@@ -4,7 +4,7 @@ Paste a video link. Shotgrab cuts it into every shot, plays them all as little l
 
 Works with YouTube, Instagram, TikTok and Vimeo links, or any video file on your Mac.
 
-**Mac only.**
+**Mac only** (Apple Silicon and Intel). Free.
 
 ---
 
@@ -56,6 +56,8 @@ Then Shotgrab opens in your web browser. From now on, just open it like any othe
 
 Everything you save goes to **Downloads → Shotgrab**, in a folder named after the video. Click **Open folder** at the bottom of the page to jump there.
 
+**Instagram post with several videos?** Shotgrab takes the first one. To get a different one, swipe to it on Instagram, copy the link from there, and paste that.
+
 **Too many or too few shots?** Move the **Shots** slider at the top: towards *more* finds smaller changes, towards *fewer* only finds big cuts.
 
 **Done?** Right-click Shotgrab in the Dock → **Quit**.
@@ -66,10 +68,12 @@ Everything you save goes to **Downloads → Shotgrab**, in a folder named after 
 
 | Problem | Fix |
 |---|---|
+| "The download didn't finish" on first open | Check your internet connection and open Shotgrab again. It picks up where it left off. |
 | The page didn't open | Click the Shotgrab icon in the Dock. Or open your browser and go to `http://127.0.0.1:8765` |
 | An Instagram link fails | Instagram sometimes blocks downloads for a few minutes. Wait and try again. Private posts won't work. You can also save the video another way and drag the file in. |
 | Links that used to work stop working | Quit Shotgrab and open it again. It updates its downloader once a week. |
-| "Shotgrab could not start" | Quit it and open it again. If it keeps happening, send the file `Library/Logs/Shotgrab.log` from your home folder to whoever gave you Shotgrab. |
+| "Shotgrab could not start" | Quit it and open it again. If it keeps happening, [report a problem](https://github.com/rafhin-mir/ShotGrab/issues/new) and attach the file `Library/Logs/Shotgrab.log` from your home folder. |
+| Something else | [Report a problem](https://github.com/rafhin-mir/ShotGrab/issues/new) with the link you tried and what happened. |
 
 Shotgrab never signs in to any account. Everything happens on your own Mac, and nothing is uploaded anywhere.
 
@@ -81,8 +85,11 @@ Shotgrab never signs in to any account. Everything happens on your own Mac, and 
 - `server.py`: local Python server (ffmpeg shot detection, yt-dlp downloads, exports).
 - `index.html`: the whole interface.
 - `app/build.sh`: builds `Shotgrab.app`, installs it to `/Applications` and makes `app/Shotgrab.zip` for a GitHub release.
-- `Shotgrab.command`: runs it from Terminal instead of the app.
+- `app/get-tools.sh`: first-run download of standalone `ffmpeg`, `ffprobe` and `yt-dlp`.
+- `Shotgrab.command`: runs it from Terminal instead of the app (uses Homebrew).
 
 Needs `python3`, `ffmpeg`, `ffprobe` and `yt-dlp`. The app uses Homebrew's copies if present, otherwise `app/get-tools.sh` downloads standalone builds to `~/Library/Application Support/Shotgrab/bin`. Working files live in `~/Library/Caches/Shotgrab` and are cleared after 3 days.
+
+**Publishing a new version:** run `app/build.sh`, then `gh release create vX.Y app/Shotgrab.zip`. The download link above always points to the newest release.
 
 </details>
